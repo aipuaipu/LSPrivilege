@@ -14,7 +14,7 @@ plugins {
 layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("app"))
 
 val appName = "LSPrivilege"
-val appVersionName = "1.2"
+val appVersionName = "1.2.2"
 
 val gitVersionCode = runCatching {
     providers.exec {
@@ -67,7 +67,11 @@ android {
         applicationId = "org.lsposed.lsprivilege"
         minSdk = 31
         targetSdk = 37
-        versionCode = gitVersionCode
+        // This branch's rev-list count (609) is below the installed main build
+        // (633); floor it to keep an in-place upgrade instead of a downgrade.
+        // 98262: Shizuku reloads its UserService per version, so every change
+        // to that file needs a bump past the last installed code.
+        versionCode = maxOf(gitVersionCode, 98266)
         versionName = appVersionName
     }
     androidResources {
